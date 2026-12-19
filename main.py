@@ -11,6 +11,27 @@ class Card:
     def __str__(self):
         return f"{self.suit} | {self.rank}"
 
+    def display_card(self):
+        suit_symbol = ' '
+        if self.suit == "Spade":
+            suit_symbol = "♠"
+        elif self.suit == "Club":
+            suit_symbol = "♣"
+        elif self.suit == "Diamond":
+            suit_symbol = "♦"
+        else:
+            suit_symbol = "♥"
+        row = [
+            '┌' + 7*'─' + '┐',
+            '|' + f"{self.rank:<7}" + '|',
+            '|' + '|'.rjust(8, " "),
+            '|' + suit_symbol.center(7, " ") + '|',
+            '|' + '|'.rjust(8, " "),
+            '|' +  f"{self.rank:>7}" + '|',
+            '└' + 7*'─' + '┘'
+        ]
+        return row
+
 class Deck:
     def __init__(self):
         self.cards = list(self.generate())
@@ -36,6 +57,7 @@ class Deck:
 class Hand:
     def __init__(self, deck):
         self.cards = list(self.start(deck))
+        self.cards_display = list(self.generate_card_display())
 
     def start(self, deck):
         # Add 2 cards when starting round
@@ -44,11 +66,26 @@ class Hand:
 
     def hit(self, deck):
         self.cards.append(deck.deal())
+        self.cards_display.clear()
+        self.cards_display = list(self.generate_card_display())
+
+    # Generate card appearance
+    def generate_card_display(self):
+        for card in self.cards:
+            yield card.display_card()
+
+    def print_hand(self):
+        for row in zip(*self.cards_display):
+            print(" ".join(row))
 
 
 default_deck = Deck()
 player = Hand(default_deck)
 player.hit(default_deck)
-for card in player.cards:
-    print(card)
 
+player.print_hand()
+
+# def main():
+#     running = True
+#     while running:
+#         pass

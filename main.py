@@ -61,6 +61,7 @@ class Hand:
     def __init__(self, deck):
         self.cards_display = []
         self.value = 0
+        self.ace_count = 0
         self.cards = list(self.start(deck))
 
     def start(self, deck):
@@ -89,21 +90,29 @@ class Hand:
         if card.rank in ["J", "Q", "K"]:
             self.value += 10
         elif card.rank == "A":
-            self.value += 1
+            self.ace_count += 1
+            self.value += 11
         else:
             self.value += int(card.rank)
 
+        # Deal with ace card
+        while self.value > 21 and self.ace_count > 0:
+            self.value -= 10
+            self.ace_count -= 1
 
 
-# default_deck = Deck()
-# player = Hand(default_deck)
-# player.hit(default_deck)
-
-# player.print_hand()
 
 def clear_screen():
     os.system('cls' if os.name == 'nt' else 'clear')
 
+# Program the house decision to hit or not
+def house_hit(hand, deck):
+    if hand.value < 10:
+        hand.hit(deck)
+    if hand.value <= 15 and random.randint(1,5) > 3:
+        hand.hit(deck)
+    elif hand.value <= 18 and random.randint(1, 8) > 7:
+        hand.hit(deck)
 
 
 
@@ -119,9 +128,11 @@ def main():
         house = Hand(default_deck)
 
         turn = True
+        turn_count = 1
         isBusted = False
         while turn:
             clear_screen()
+            # Check your hand total value
             if player.value > 21:
                 turn = False
                 isBusted = True
@@ -130,26 +141,42 @@ def main():
             house.print_hand(1)
             print('\n')
             player.print_hand(len(player.cards))
-            action = input("Action (Hit/Stand): ")
+            print(f"Your hand value: {player.value}")
+            if turn_count == 1 and player.value == 21:
+                break
+
+            # Check if it is the right input
+            while True:
+                action = input("Action (Hit/Stand): ")
+                if action.lower in ["hit", "stand"]:
+                    break
+                print("Please input the right action!")
+
+            # Execute hit or stand action
             if action.lower() == "hit":
                 player.hit(default_deck)
             elif action.lower() == "stand":
                 turn = False
                 clear_screen()
                 break
+
+            turn_count += 1
                 
-        
+        # Check win condition
         if isBusted:
             print("Busted! You Lost")
         else:
-            house.hit(default_deck)
-            if house.value > 21 or player.value > house.value:
+            house_hit(house, default_deck)
+            if turn_count == 1 and player.value == 21:
+                print("Blackjack! You win!")
+            elif house.value > 21 or player.value > house.value:
                 print("You win!")
             elif player.value == house.value:
                 print("Draw!")
             else:
                 print("You lost!")
-        
+
+        # Print a win or lose scene with printing user and house hand
         house.print_hand(len(house.cards))
         print('\n')
         player.print_hand(len(player.cards))

@@ -146,16 +146,17 @@ def main():
                 break
 
             # Check if it is the right input
+            action = " "
             while True:
-                action = input("Action (Hit/Stand): ")
-                if action.lower in ["hit", "stand"]:
+                action = input("Action (Hit/Stand): ").lower()
+                if action in ["hit", "stand"]:
                     break
                 print("Please input the right action!")
 
             # Execute hit or stand action
-            if action.lower() == "hit":
+            if action == "hit":
                 player.hit(default_deck)
-            elif action.lower() == "stand":
+            elif action == "stand":
                 turn = False
                 clear_screen()
                 break
